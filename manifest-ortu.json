@@ -1,0 +1,24 @@
+{
+  "id": "./ortu.html",
+  "name": "Cek Siswa – Orang Tua",
+  "short_name": "Cek Siswa",
+  "start_url": "./ortu.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16794a",
+  "theme_color": "#16794a",
+  "icons": [
+    {
+      "src": "icon-ortu-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-ortu-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
