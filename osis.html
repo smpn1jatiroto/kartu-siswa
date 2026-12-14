@@ -100,6 +100,7 @@ ol li{margin-bottom:6px}code{background:var(--line);padding:1px 5px;border-radiu
 .label .lh{display:flex;align-items:center;gap:1.2mm;font:700 5.8pt system-ui;color:#123a6b;white-space:nowrap;overflow:hidden;border-bottom:.3mm solid #123a6b;padding-bottom:.6mm}.label .lh img{height:3.6mm;width:3.6mm}
 .label .lm{display:flex;gap:2mm;align-items:center;flex:1;min-height:0}.label .lm svg.qr{height:15mm;width:15mm;flex:none;margin:0}
 .label .lt{min-width:0;display:flex;flex-direction:column;gap:.3mm}
+.label .np{flex:none;margin-left:auto;border:.35mm solid #000;border-radius:1mm;padding:.8mm 1.2mm;font:800 8.5pt/1.15 ui-monospace,monospace;text-align:center;min-width:11mm}
 .label .jd{font:700 7.5pt/1.15 system-ui;max-height:2.3em;overflow:hidden}.label .pg{font-size:6pt;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.label .kd{font:700 9pt ui-monospace,monospace;letter-spacing:.5px}
 .label svg.bar{height:7mm;margin:0}
 .kartu.p.oq .codes{margin-top:auto}
@@ -272,8 +273,8 @@ ol li{margin-bottom:6px}code{background:var(--line);padding:1px 5px;border-radiu
     <div class="row" style="margin-top:8px"><button class="btn" id="sSave">Simpan siswa</button><input type="file" id="sFile" accept=".csv,.txt,.tsv"></div>
   </details>
   <details class="card"><summary>Tempel / impor data buku</summary>
-    <p class="muted">3 kolom: <b>Kode buku, Judul, Pengarang</b>. Kode harus unik per eksemplar (misal B0001) dan tidak sama dengan NISN.</p>
-    <textarea id="tBuku" placeholder="B0001&#9;Laskar Pelangi&#9;Andrea Hirata"></textarea>
+    <p class="muted">4 kolom: <b>Kode buku, Judul, Pengarang, No. panggil</b>. Kode harus unik per eksemplar (misal nomor induk 00000001 atau B0001). No. panggil (misal 813 YUD k) boleh dikosongkan dan ikut tercetak di label.</p>
+    <textarea id="tBuku" placeholder="00000001&#9;Laskar Pelangi&#9;Andrea Hirata&#9;813 HIR l"></textarea>
     <div class="row" style="margin-top:8px"><button class="btn" id="bSave">Simpan buku</button><input type="file" id="bFile" accept=".csv,.txt,.tsv"></div>
   </details>
   <div class="card" id="naikCard">
@@ -381,7 +382,7 @@ let pegawai=new Map(),jadwal=[],pegEv=[],gsmEv=[],gsmN=0,pelEv=[],jenisPel=[],ti
 const newId=()=>(S.perangkat||'dev').replace(/\W+/g,'')+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
 const norm=c=>{c=String(c??'').trim().split('|')[0].trim();return /^\d{8,9}$/.test(c)?c.padStart(10,'0'):c};
 const setSiswa=a=>{siswa=new Map(a.filter(x=>x.nis).map(x=>[norm(x.nis),{nis:norm(x.nis),nama:String(x.nama||'').trim(),kelas:String(x.kelas||'').trim()}]))};
-const setBuku=a=>{buku=new Map(a.filter(x=>x.kode).map(x=>[String(x.kode).trim(),{kode:String(x.kode).trim(),judul:String(x.judul||'').trim(),pengarang:String(x.pengarang||'').trim()}]))};
+const setBuku=a=>{buku=new Map(a.filter(x=>String(x.kode||'').trim()).map(x=>[norm(x.kode),{kode:String(x.kode).trim(),judul:String(x.judul||'').trim(),pengarang:String(x.pengarang||'').trim(),panggil:String(x.panggil||'').trim()}]))};
 async function loadHari(){const t=ymd(new Date());if(absenTgl!==t){absenTgl=t;absenHari=await getAll('absen','tanggal',t);kunjHari=await getAll('kunjungan','tanggal',t)}}
 
 /* ---------- tampilan umum ---------- */
@@ -605,7 +606,7 @@ $('#kCsv').onclick=()=>dlCSV(`kunjungan-${$('#rTgl').value}${$('#rKelas').value?
 function renderData(){$('#dCount').textContent=`${siswa.size} siswa, ${buku.size} buku`;fillKelas($('#kKelas'),true)}
 function parse(txt){return txt.split(/\r?\n/).map(l=>l.split(l.includes('\t')?'\t':/[;,]/).map(x=>x.trim().replace(/^"|"$/g,''))).filter(r=>r[0]&&!/^(nis|kode|no)/i.test(r[0])&&r[1])}
 $('#sSave').onclick=async()=>{const r=parse($('#tSiswa').value);if(!r.length)return toast('Tidak ada baris yang terbaca');setSiswa(r.map(x=>({nis:x[0],nama:x[1],kelas:x[2]||''})));await kvSet('siswa',[...siswa.values()]);$('#tSiswa').value='';toast(siswa.size+' siswa disimpan');renderData()};
-$('#bSave').onclick=async()=>{const r=parse($('#tBuku').value);if(!r.length)return toast('Tidak ada baris yang terbaca');setBuku(r.map(x=>({kode:x[0],judul:x[1],pengarang:x[2]||''})));await kvSet('buku',[...buku.values()]);$('#tBuku').value='';toast(buku.size+' buku disimpan');renderData()};
+$('#bSave').onclick=async()=>{const r=parse($('#tBuku').value);if(!r.length)return toast('Tidak ada baris yang terbaca');setBuku(r.map(x=>({kode:x[0],judul:x[1],pengarang:x[2]||'',panggil:x[3]||''})));await kvSet('buku',[...buku.values()]);$('#tBuku').value='';toast(buku.size+' buku disimpan');renderData()};
 $('#sFile').onchange=async e=>{const f=e.target.files[0];if(f){$('#tSiswa').value=await f.text();$('#sSave').click()}};
 $('#bFile').onchange=async e=>{const f=e.target.files[0];if(f){$('#tBuku').value=await f.text();$('#bSave').click()}};
 $('#dPull').onclick=async()=>{if(!S.url)return toast('Isi URL Google Sheet di Pengaturan');try{const j=await pull(ymd(new Date()));toast(`Diambil: ${j.siswa.length} siswa, ${j.buku.length} buku`);renderData();refresh()}catch(e){toast('Gagal: '+e.message)}};
@@ -679,8 +680,8 @@ function lembarKertas(items,w,hh,fn,nama){
 // filter "cetak hanya": daftar kode dan rentang (B0351-B0400)
 function onlyFilter(){const t=$('#kOnly').value.trim();if(!t)return null;const set=new Set(),rg=[];
   t.split(/[,;\s]+/).filter(Boolean).forEach(x=>{const m=x.match(/^([A-Za-z]*)(\d+)-([A-Za-z]*)(\d+)$/);
-    if(m&&m[1].toUpperCase()===(m[3]||m[1]).toUpperCase())rg.push([m[1].toUpperCase(),+m[2],+m[4]]);else set.add(norm(x).toUpperCase())});
-  return c=>{c=String(c).toUpperCase();if(set.has(c))return true;const m=c.match(/^([A-Z]*)(\d+)$/);return !!m&&rg.some(r=>r[0]===m[1]&&+m[2]>=r[1]&&+m[2]<=r[2])}}
+    if(m&&m[1].toUpperCase()===(m[3]||m[1]).toUpperCase())rg.push([m[1].toUpperCase(),+m[2],+m[4]]);else{set.add(x.toUpperCase());set.add(norm(x).toUpperCase())}});
+  return c=>{c=String(c).toUpperCase();if(set.has(c)||set.has(norm(c).toUpperCase()))return true;const m=c.match(/^([A-Z]*)(\d+)$/);return !!m&&rg.some(r=>r[0]===m[1]&&+m[2]>=r[1]&&+m[2]<=r[2])}}
 $('#kShow').onclick=()=>{const kk=$('#kKls').checked,p=$('#kOri').value==='p',kd=$('#kKode').value,only=onlyFilter(),k=only?'':$('#kKelas').value,list=[...siswa.values()].filter(s=>(!k||s.kelas===k)&&(!only||only(s.nis))).sort((a,b)=>a.kelas.localeCompare(b.kelas,'id',{numeric:true})||a.nama.localeCompare(b.nama));
   const sk=esc(S.sekolah||'KARTU PELAJAR'),oc=kd==='q'?' oq':kd==='b'?' ob':'';
   const codes=(s,withQr)=>`<div class="codes">${withQr&&kd!=='b'?qrSVG(s.nis):''}${kd!=='q'?bc(s.nis)+`<div class="no">${esc(s.nis)}</div>`:''}</div>`;
@@ -688,7 +689,7 @@ $('#kShow').onclick=()=>{const kk=$('#kKls').checked,p=$('#kOri').value==='p',kd
     ?`<div class="kartu p${oc}">${S.logo?`<img class="lg" src="${esc(S.logo)}" alt="">`:''}<div class="kh">${sk}<small>Kartu Pelajar</small></div><div class="kb"><div class="nm">${esc(s.nama)}</div><div class="kl">NISN ${esc(s.nis)}${kk?'<br>Kelas '+esc(s.kelas):''}</div>${codes(s,true)}</div></div>`
     :`<div class="kartu l${oc}"><div class="kh l">${S.logo?`<img src="${esc(S.logo)}" alt="">`:''}<div>${sk}<small>Kartu Pelajar · Absensi & Perpustakaan</small></div></div><div class="kb"><div class="info"><div class="nm">${esc(s.nama)}</div><div class="kl">NISN ${esc(s.nis)}${kk?' · Kelas '+esc(s.kelas):''}</div>${codes(s,false)}</div>${kd!=='b'?qrSVG(s.nis):''}</div></div>`,'kartu')};
 $('#lShow').onclick=()=>{const only=onlyFilter(),kd=$('#kKode').value,sk=esc(S.sekolah||'');
-  lembarKertas([...buku.values()].filter(b=>!only||only(b.kode)),60,32,b=>`<div class="label"><div class="lh">${S.logo?`<img src="${esc(S.logo)}" alt="">`:''}<span>Perpustakaan${sk?' · '+sk:''}</span></div><div class="lm">${kd!=='b'?qrSVG(b.kode):''}<div class="lt"><div class="jd">${esc(b.judul)}</div>${b.pengarang?`<div class="pg">${esc(b.pengarang)}</div>`:''}<div class="kd">${esc(b.kode)}</div></div></div>${kd!=='q'?bc(b.kode):''}</div>`,'label buku')};
+  lembarKertas([...buku.values()].filter(b=>!only||only(b.kode)),60,32,b=>`<div class="label"><div class="lh">${S.logo?`<img src="${esc(S.logo)}" alt="">`:''}<span>Perpustakaan${sk?' · '+sk:''}</span></div><div class="lm">${kd!=='b'?qrSVG(b.kode):''}<div class="lt"><div class="jd">${esc(b.judul)}</div>${b.pengarang?`<div class="pg">${esc(b.pengarang)}</div>`:''}<div class="kd">${esc(b.kode)}</div></div>${b.panggil?`<div class="np">${b.panggil.split(/\s+/).map(esc).join('<br>')}</div>`:''}</div>${kd!=='q'?bc(b.kode):''}</div>`,'label buku')};
 $('#kPrint').onclick=()=>{if(!$('#printArea').children.length)return toast('Tampilkan kartu atau label dulu');window.print()};
 
 /* ---------- kenaikan kelas ---------- */
