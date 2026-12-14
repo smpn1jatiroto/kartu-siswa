@@ -61,7 +61,7 @@ li small{color:var(--mute)}.tag{font-size:13px;padding:2px 8px;border-radius:6px
 </main>
 <script>
 {
-const API='';
+const API='https://script.google.com/macros/s/AKfycbxFaKe3vz-5g5xiFMPr8wfa3ktOQMgx1fjQZ7wlEB6Ms1-PE1lvZyUOuotbEFcqRd0R/exec';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tgl=s=>{if(!s)return'';const[y,m,d]=String(s).slice(0,10).split('-');return d+'/'+m+'/'+y};
